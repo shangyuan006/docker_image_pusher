@@ -33,6 +33,7 @@ dpanel/dpanel
 ghcr.io/open-webui/open-webui
 mzz2017/v2raya
 k-docker.asia/mzz2017/v2raya
+ghcr.io/open-webui/open-webui:main
 
 postgres:14
 ghcr.io/linkwarden/linkwarden
