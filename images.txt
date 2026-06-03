@@ -4,9 +4,9 @@ k8s.gcr.io/kube-state-metrics/kube-state-metrics:v2.0.0
 xhofe/alist:latest
 allanpk716/chinesesubfinder
 gitlab/gitlab-ce
-tensorflow/tensorflow
+#tensorflow/tensorflow
 ollama/ollama
-ahmadnassri/vscode-server
+#ahmadnassri/vscode-server
 chigusa/bililive-go
 frooodle/s-pdf
 ghcr.io/benphelps/homepage
@@ -18,21 +18,21 @@ ghcr.io/immich-app/immich-server:main
 ghcr.io/immich-app/immich-machine-learning:main
 henrist/zerotier-one
 pch18/baota
-portainer/portainer-ce
+#portainer/portainer-ce
 stilleshan/linux-command
 deluan/navidrome
 talebook/talebook
 networkstatic/iperf3
 netdata/netdata
-oznu/cloudflare-ddns
+#oznu/cloudflare-ddns
 wcjiang/reference
 whyour/qinglong
 xhongc/music_tag_web
 xhofe/alist
 dpanel/dpanel
-ghcr.io/open-webui/open-webui
+#ghcr.io/open-webui/open-webui
 mzz2017/v2raya
-k-docker.asia/mzz2017/v2raya
+#k-docker.asia/mzz2017/v2raya
 ghcr.io/open-webui/open-webui:main
 
 postgres:14
