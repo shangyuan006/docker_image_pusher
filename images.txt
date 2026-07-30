@@ -1,6 +1,6 @@
 nginx
 #支持私库
-k8s.gcr.io/kube-state-metrics/kube-state-metrics:v2.0.0
+registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.0.0
 xhofe/alist:latest
 allanpk716/chinesesubfinder
 gitlab/gitlab-ce
@@ -8,14 +8,14 @@ gitlab/gitlab-ce
 ollama/ollama
 #ahmadnassri/vscode-server
 chigusa/bililive-go
-frooodle/s-pdf
-ghcr.io/benphelps/homepage
+stirlingtools/stirling-pdf
+ghcr.io/gethomepage/homepage
 ghcr.io/corentinth/it-tools
 jeessy/ddns-go
 linuxserver/heimdall
 homeassistant/home-assistant
-ghcr.io/immich-app/immich-server:main
-ghcr.io/immich-app/immich-machine-learning:main
+ghcr.io/immich-app/immich-server:release
+ghcr.io/immich-app/immich-machine-learning:release
 henrist/zerotier-one
 pch18/baota
 #portainer/portainer-ce
@@ -28,7 +28,6 @@ netdata/netdata
 wcjiang/reference
 whyour/qinglong
 xhongc/music_tag_web
-xhofe/alist
 dpanel/dpanel
 #ghcr.io/open-webui/open-webui
 mzz2017/v2raya
