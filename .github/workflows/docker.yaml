@@ -31,7 +31,7 @@ jobs:
     - name: Maximize build space
       uses: easimon/maximize-build-space@master
       with:
-        root-reserve-mb: 4096
+        root-reserve-mb: 8192
         swap-size-mb: 128
         remove-dotnet: 'true'
         remove-haskell: 'true'
@@ -41,12 +41,19 @@ jobs:
         build-mount-path: '/var/lib/docker-storage'
         build-mount-path-ownership: 'root:root'
 
-    - name: Bind mount Docker and containerd storage
+    - name: Configure Docker storage and disable containerd snapshotter
       run: |
         sudo systemctl stop docker.socket docker containerd
-        sudo mkdir -p /var/lib/docker-storage/docker /var/lib/docker-storage/containerd /var/lib/docker /var/lib/containerd
+        sudo mkdir -p /var/lib/docker-storage/docker /var/lib/docker-storage/containerd /var/lib/docker /var/lib/containerd /etc/docker
         sudo mount --bind /var/lib/docker-storage/docker /var/lib/docker
         sudo mount --bind /var/lib/docker-storage/containerd /var/lib/containerd
+        if [ -s /etc/docker/daemon.json ]; then
+          sudo jq '.features = ((.features // {}) + {"containerd-snapshotter": false})' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.json.tmp >/dev/null
+          sudo mv /etc/docker/daemon.json.tmp /etc/docker/daemon.json
+        else
+          echo '{"features":{"containerd-snapshotter":false}}' | sudo tee /etc/docker/daemon.json >/dev/null
+        fi
+        cat /etc/docker/daemon.json
         sudo systemctl start containerd docker
         docker info | grep -E "Storage Driver|Docker Root Dir|driver-type" || true
 
