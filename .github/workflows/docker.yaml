@@ -31,18 +31,24 @@ jobs:
     - name: Maximize build space
       uses: easimon/maximize-build-space@master
       with:
-
-        root-reserve-mb: 2048
+        root-reserve-mb: 4096
         swap-size-mb: 128
         remove-dotnet: 'true'
         remove-haskell: 'true'
-        # 如果空间还是不够用，可以把以下开启，清理出更多空间
-        # remove-android: 'true'
-        # remove-codeql: 'true'
-        build-mount-path: '/var/lib/docker/'
+        remove-android: 'true'
+        remove-codeql: 'true'
+        remove-docker-images: 'true'
+        build-mount-path: '/var/lib/docker-storage'
+        build-mount-path-ownership: 'root:root'
 
-    - name: Restart docker
-      run: sudo service docker restart
+    - name: Bind mount Docker and containerd storage
+      run: |
+        sudo systemctl stop docker.socket docker containerd
+        sudo mkdir -p /var/lib/docker-storage/docker /var/lib/docker-storage/containerd /var/lib/docker /var/lib/containerd
+        sudo mount --bind /var/lib/docker-storage/docker /var/lib/docker
+        sudo mount --bind /var/lib/docker-storage/containerd /var/lib/containerd
+        sudo systemctl start containerd docker
+        docker info | grep -E "Storage Driver|Docker Root Dir|driver-type" || true
 
     - name: Free up disk space complete
       run: |
@@ -52,18 +58,16 @@ jobs:
         echo "=============================================================================="
 
     - name: Checkout Code
-      uses: actions/checkout@v4
-
-    - name: Docker Setup Buildx
-      uses: docker/setup-buildx-action@v3
+      uses: actions/checkout@v7
 
     - name: Build and push image Aliyun
       run: |
-        docker login -u $ALIYUN_REGISTRY_USER -p $ALIYUN_REGISTRY_PASSWORD $ALIYUN_REGISTRY
+        echo "$ALIYUN_REGISTRY_PASSWORD" | docker login -u "$ALIYUN_REGISTRY_USER" --password-stdin "$ALIYUN_REGISTRY"
         # 数据预处理,判断镜像是否重名
         declare -A duplicate_images
         declare -A temp_map
         while IFS= read -r line || [ -n "$line" ]; do
+            line="${line%$'\r'}"
             # 忽略空行与注释
             [[ -z "$line" ]] && continue
             if echo "$line" | grep -q '^\s*#'; then
@@ -90,7 +94,7 @@ jobs:
             # 如果镜像存在于数组中，则添加temp_map
             if [[ -n "${temp_map[$image_name]}" ]]; then
                  # 如果temp_map已经存在镜像名，判断是不是同一命名空间
-                 if [[ "${temp_map[$image_name]}" != $name_space  ]]; then
+                 if [[ "${temp_map[$image_name]}" != "$name_space" ]]; then
                     echo "duplicate image name: $image_name"
                     duplicate_images[$image_name]="true"
                  fi
@@ -100,8 +104,9 @@ jobs:
             fi       
         done < images.txt
         
-        
+        failed_images=()
         while IFS= read -r line || [ -n "$line" ]; do
+            line="${line%$'\r'}"
             # 忽略空行与注释
             [[ -z "$line" ]] && continue
             if echo "$line" | grep -q '^\s*#'; then
@@ -109,7 +114,12 @@ jobs:
             fi
         
             echo "docker pull $line"
-            docker pull $line
+            if ! docker pull $line; then
+                echo "::error::Failed to pull image: $line"
+                failed_images+=("pull: $line")
+                docker image prune -af || true
+                continue
+            fi
             platform=$(echo "$line" | awk -F'--platform[ =]' '{if (NF>1) print $2}' | awk '{print $1}')
             echo "platform is $platform"
             # 如果存在架构信息 将架构信息拼到镜像名称前面
@@ -142,18 +152,34 @@ jobs:
             image_name_tag="${image_name_tag%%@*}"
             new_image="$ALIYUN_REGISTRY/$ALIYUN_NAME_SPACE/$platform_prefix$name_space_prefix$image_name_tag"
             echo "docker tag $image $new_image"
-            docker tag $image $new_image
+            if ! docker tag "$image" "$new_image"; then
+                echo "::error::Failed to tag image: $image -> $new_image"
+                failed_images+=("tag: $line")
+                docker rmi "$image" || true
+                docker image prune -af || true
+                continue
+            fi
             echo "docker push $new_image"
-            docker push $new_image
+            if ! docker push "$new_image"; then
+                echo "::error::Failed to push image: $new_image"
+                failed_images+=("push: $line")
+            fi
             echo "开始清理磁盘空间"
             echo "=============================================================================="
             df -hT
             echo "=============================================================================="
-            docker rmi $image
-            docker rmi $new_image
+            docker rmi "$image" || true
+            docker rmi "$new_image" || true
+            docker image prune -af || true
             echo "磁盘空间清理完毕"
             echo "=============================================================================="
             df -hT
             echo "=============================================================================="     
             
         done < images.txt
+
+        if [ ${#failed_images[@]} -gt 0 ]; then
+            echo "::error::Some images failed to sync (${#failed_images[@]}):"
+            printf '  - %s\n' "${failed_images[@]}"
+            exit 1
+        fi
