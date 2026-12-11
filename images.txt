@@ -64,3 +64,12 @@ easychen/cookiecloud:latest
 r.pgrm.top/webtunnel:latest
 szzhoubanxian/reseed-puppy:latest
 syncthing/syncthing:latest
+
+#飞牛二号在用镜像
+kuanghom/vertex:latest
+searxng/searxng:latest
+mahdavikia/biliboli:latest
+redis:alpine
+kuanghom/mtoolweb:3.0.1
+ghcr.io/hotio/qbittorrent:legacy-4.3.9
+qdtoday/qd:latest
