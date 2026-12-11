@@ -5,7 +5,8 @@ on:
   push:
     branches: [ main ]
   schedule:
-    - cron: '00 23 * * *'
+    # 每周日 UTC 23:00（北京时间周一 07:00）
+    - cron: '00 23 * * 0'
 
 
 env:
