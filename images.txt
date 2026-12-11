@@ -41,3 +41,26 @@ jlesage/handbrake
 
 #支持指定架构
 --platform=linux/arm64 xiaoyaliu/alist
+
+#飞牛系统在用镜像
+leolitaly/mdc-ngi:latest
+jxxghp/moviepilot-v3:latest
+newptools/go-harvest:latest
+xiuxiu10201/115:latest
+leolitaly/avdb:latest
+vaultwarden/server:latest
+postgres:latest
+postgres:17-alpine
+redis:latest
+kuanghom/madtool:latest
+mycode65535/pt-stats:latest
+gdy666/lucky:v2
+flaresolverr/flaresolverr:latest
+qdnas/flatnas:latest
+ddsderek/wxchat:latest
+iyuucn/iyuuplus-dev:latest
+amilys/embyserver:latest
+easychen/cookiecloud:latest
+r.pgrm.top/webtunnel:latest
+szzhoubanxian/reseed-puppy:latest
+syncthing/syncthing:latest
